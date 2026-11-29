@@ -21,9 +21,13 @@ gcc -O2 C-.c -o C-
 ```
 
 Run a **C-** source file:
-
+Linux/Macos
 ```bash
 ./C- program.c
+```
+Windows
+```bash
+C-.exe program.c
 ```
 
 ## Quick Example
