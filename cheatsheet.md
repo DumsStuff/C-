@@ -20,6 +20,7 @@ stmt           := local_decl
                 | block
                 | "if" "(" expr ")" stmt [ "else" stmt ]
                 | "while" "(" expr ")" stmt
+                | "switch" "(" expr ")" "{" { "case" literal ":" | "default" ":" | stmt } "}"
                 | "break" ";"
                 | "continue" ";"
                 | "return" [ expr ] ";"

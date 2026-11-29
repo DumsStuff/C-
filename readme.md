@@ -1,6 +1,4 @@
 # C-
-"C but worse"
-(In some cases)
 
 **C-** is a minimal, statically typed, pointer-free C dialect and bytecode VM forked from Robert Swierczek's C4. It keeps C's familiar structure (`int main()`, `{ ... }` blocks, `if`/`else`, `while`) while adding native `float`, `string` (with mark-and-sweep garbage collection), `bool`, fixed-size bounds-checked arrays, and Rust-style `{}` I/O with zero header boilerplate.
 
@@ -11,7 +9,7 @@
 * **Pointer-Free & Memory Safe:** No `*`, `&`, `malloc`, or `free`; heap-allocated strings are managed automatically by a mark-and-sweep garbage collector
 * **Built-in I/O:** `print` with `{}` placeholders and `scan` with automatic target-type parsing (no `%d` / `%s` specifiers or `<stdio.h>` required)
 * **Fixed-Size Arrays:** Bounds-checked local and global arrays (`int nums[5];`)
-* **Minimal Control Flow:** `if` / `else` and `while` loops (with `break` and `continue`)
+* **Minimal Control Flow:** `if` / `else`, `switch` / `case` / `default`, and `while` loops (with `break` and `continue`)
 * **File Includes:** `#include "file.c"` inlines local source files (`#include <...>` system headers are ignored gracefully)
 
 ## Building & Running
@@ -81,6 +79,6 @@ int main() {
 ## Limitations by Design
 
 * **No pointers:** `*` (dereference), `&` (address-of), `malloc`, `free`, and `sizeof` are removed.
-* **No `for` or `switch`:** Use `while` loops (with `break`/`continue`) and `if`/`else`.
+* **No `for` loops:** Use `while` loops (with `break` and `continue`).
 * **Constant global initializers:** Global variables may only be initialized with literal constants (`int x = 10;`), and global arrays cannot use `{ ... }` initializer lists.
 * **Bounds checking:** Indexing outside `[0, size)` halts execution with a runtime error.
