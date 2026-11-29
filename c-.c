@@ -56,6 +56,9 @@ enum {
   TK_IF,
   TK_ELSE,
   TK_WHILE,
+  TK_SWITCH,
+  TK_CASE,
+  TK_DEFAULT,
   TK_BREAK,
   TK_CONTINUE,
   TK_RETURN,
@@ -181,6 +184,7 @@ static Type cur_fn_ret = TY_VOID;
 
 // Loop break/continue patch stacks
 static int loop_depth = 0;
+static int break_depth = 0;
 static int break_patches[MAX_BREAKS];
 static int break_depths[MAX_BREAKS];
 static int nbreaks = 0;
@@ -501,7 +505,7 @@ static void next(void) {
     if (c == '*') { tk = TK_MUL; return; }
     if (c == '%') { tk = TK_MOD; return; }
     if (c == '[') { tk = TK_BRAK; return; }
-    if (strchr(";{}()],", c)) { tk = c; return; }
+    if (strchr(";{}()],:", c)) { tk = c; return; }
     die("unexpected character");
   }
   tk = TK_EOF;
@@ -993,25 +997,27 @@ static void stmt(void) {
     emit(0);
 
     loop_depth++;
+    break_depth++;
     cont_targets[loop_depth] = loop_start;
     stmt();
     emit(OP_JMP);
     emit(loop_start);
     code[exit_patch] = code_len;
 
-    while (nbreaks > 0 && break_depths[nbreaks - 1] == loop_depth) {
+    while (nbreaks > 0 && break_depths[nbreaks - 1] == break_depth) {
       nbreaks--;
       code[break_patches[nbreaks]] = code_len;
     }
+    break_depth--;
     loop_depth--;
   } else if (tk == TK_BREAK) {
-    if (loop_depth <= 0) die("'break' outside of loop");
+    if (break_depth <= 0) die("'break' outside of loop or switch");
     next();
     expect(';', "expected ';'");
     emit(OP_JMP);
     if (nbreaks >= MAX_BREAKS) die("too many breaks");
     break_patches[nbreaks] = code_len;
-    break_depths[nbreaks] = loop_depth;
+    break_depths[nbreaks] = break_depth;
     nbreaks++;
     emit(0);
   } else if (tk == TK_CONTINUE) {
@@ -1020,6 +1026,108 @@ static void stmt(void) {
     expect(';', "expected ';'");
     emit(OP_JMP);
     emit(cont_targets[loop_depth]);
+  } else if (tk == TK_SWITCH) {
+    next();
+    expect('(', "expected '(' after switch");
+    int sw_slot = -(++cur_fn_locals);
+    emit(OP_LEA_LOC);
+    emit(sw_slot);
+    emit(OP_PSH);
+    expr(TK_ASSIGN);
+    Type sw_ty = expr_ty;
+    emit(OP_STORE);
+    expect(')', "expected ')' after switch expression");
+    expect('{', "expected '{' in switch");
+
+    emit(OP_JMP);
+    int dispatch_jmp = code_len;
+    emit(0);
+
+    typedef struct {
+      Type ty;
+      int64_t ival;
+      GCStr *sval;
+      int target;
+    } CaseEntry;
+    CaseEntry cases[256];
+    int ncases = 0;
+    int default_pc = -1;
+
+    break_depth++;
+    while (tk != '}' && tk != TK_EOF) {
+      if (tk == TK_CASE) {
+        next();
+        if (ncases >= 256) die("too many cases in switch");
+        CaseEntry ce;
+        ce.sval = NULL;
+        if (tk == TK_NUM) {
+          ce.ty = TY_INT; ce.ival = ival; next();
+        } else if (tk == TK_SUB) {
+          next();
+          if (tk != TK_NUM) die("expected integer after '-' in case");
+          ce.ty = TY_INT; ce.ival = -ival; next();
+        } else if (tk == TK_CHR) {
+          ce.ty = TY_CHAR; ce.ival = ival; next();
+        } else if (tk == TK_TRUE || tk == TK_FALSE) {
+          ce.ty = TY_BOOL; ce.ival = (tk == TK_TRUE) ? 1 : 0; next();
+        } else if (tk == TK_STR) {
+          ce.ty = TY_STRING; ce.sval = sval; ce.ival = 0; next();
+        } else {
+          die("case label must be a constant literal");
+        }
+        if ((sw_ty == TY_STRING) != (ce.ty == TY_STRING)) {
+          die("case type does not match switch expression");
+        }
+        expect(':', "expected ':' after case value");
+        ce.target = code_len;
+        cases[ncases++] = ce;
+      } else if (tk == TK_DEFAULT) {
+        if (default_pc >= 0) die("duplicate default label in switch");
+        next();
+        expect(':', "expected ':' after default");
+        default_pc = code_len;
+      } else {
+        stmt();
+      }
+    }
+    expect('}', "expected '}' at end of switch");
+
+    emit(OP_JMP);
+    int falloff_jmp = code_len;
+    emit(0);
+
+    code[dispatch_jmp] = code_len;
+    for (int i = 0; i < ncases; i++) {
+      emit(OP_LEA_LOC);
+      emit(sw_slot);
+      emit(OP_LOAD);
+      emit(OP_PSH);
+      if (cases[i].ty == TY_STRING) {
+        emit(OP_IMM_S);
+        emit((int64_t)cases[i].sval);
+        emit(OP_SEQ);
+      } else {
+        if (cases[i].ty == TY_CHAR) emit(OP_IMM_C);
+        else if (cases[i].ty == TY_BOOL) emit(OP_IMM_B);
+        else emit(OP_IMM_I);
+        emit(cases[i].ival);
+        emit(OP_EQ);
+      }
+      emit(OP_BNZ);
+      emit(cases[i].target);
+    }
+    if (default_pc >= 0) {
+      emit(OP_JMP);
+      emit(default_pc);
+    }
+
+    int end_pc = code_len;
+    code[falloff_jmp] = end_pc;
+    while (nbreaks > 0 && break_depths[nbreaks - 1] == break_depth) {
+      nbreaks--;
+      code[break_patches[nbreaks]] = end_pc;
+    }
+    break_depth--;
   } else if (tk == TK_RETURN) {
     next();
     if (tk != ';') {
@@ -1454,6 +1562,9 @@ int main(int argc, char **argv) {
   add_kw("if", TK_IF);
   add_kw("else", TK_ELSE);
   add_kw("while", TK_WHILE);
+  add_kw("switch", TK_SWITCH);
+  add_kw("case", TK_CASE);
+  add_kw("default", TK_DEFAULT);
   add_kw("break", TK_BREAK);
   add_kw("continue", TK_CONTINUE);
   add_kw("return", TK_RETURN);
