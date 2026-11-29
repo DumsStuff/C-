@@ -25,6 +25,7 @@ Linux/Macos
 ```bash
 ./C- program.c
 ```
+Run a **C-** source file: 
 Windows
 ```bash
 C-.exe program.c
