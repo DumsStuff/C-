@@ -1,4 +1,6 @@
 # C-
+"C but worse"
+(In some cases)
 
 **C-** is a minimal, statically typed, pointer-free C dialect and bytecode VM forked from Robert Swierczek's C4. It keeps C's familiar structure (`int main()`, `{ ... }` blocks, `if`/`else`, `while`) while adding native `float`, `string` (with mark-and-sweep garbage collection), `bool`, fixed-size bounds-checked arrays, and Rust-style `{}` I/O with zero header boilerplate.
 
