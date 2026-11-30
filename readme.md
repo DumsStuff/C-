@@ -1,38 +1,38 @@
-# C-
+# C Aeolian
 
-**C-** is a minimal, statically typed, pointer-free C dialect and bytecode VM forked from Robert Swierczek's C4. It keeps C's familiar structure (`int main()`, `{ ... }` blocks, `if`/`else`, `while`) while adding native `float`, `string` (with mark-and-sweep garbage collection), `bool`, fixed-size bounds-checked arrays, and Rust-style `{}` I/O with zero header boilerplate.
+**C Aeolian** is a minimal, statically typed, pointer-free C dialect and bytecode VM forked from Robert Swierczek's C4. It keeps C's familiar structure (`int main()`, `{ ... }` blocks, `if`/`else`, `while`) while adding native `float`, `string` (with mark-and-sweep garbage collection), `bool`, fixed-size bounds-checked arrays, and Rust-style `{}` I/O with zero header boilerplate.
 
 ## Key Features
 
-* **Static Types:** `int`, `float` (64-bit), `string`, `char`, `bool`, and `void`
-* **Automatic Promotion:** `int` values automatically promote to `float` in mixed arithmetic, comparisons, assignments, and `return` statements
-* **Pointer-Free & Memory Safe:** No `*`, `&`, `malloc`, or `free`; heap-allocated strings are managed automatically by a mark-and-sweep garbage collector
-* **Built-in I/O:** `print` with `{}` placeholders and `scan` with automatic target-type parsing (no `%d` / `%s` specifiers or `<stdio.h>` required)
-* **Fixed-Size Arrays:** Bounds-checked local and global arrays (`int nums[5];`)
-* **Minimal Control Flow:** `if` / `else`, `switch` / `case` / `default`, and `while` loops (with `break` and `continue`)
-* **File Includes:** `#include "file.c"` inlines local source files (`#include <...>` system headers are ignored gracefully)
+- **Static Types:** `int`, `float` (64-bit), `string`, `char`, `bool`, and `void`
+- **Automatic Promotion:** `int` values automatically promote to `float` in mixed arithmetic, comparisons, assignments, and `return` statements
+- **Pointer-Free & Memory Safe:** No `*`, `&`, `malloc`, or `free`; heap-allocated strings are managed automatically by a mark-and-sweep garbage collector
+- **Built-in I/O:** `print` with `{}` placeholders and `scan` with automatic target-type parsing (no `%d` / `%s` specifiers or `<stdio.h>` required)
+- **Fixed-Size Arrays:** Bounds-checked local and global arrays (`int nums[5];`)
+- **Minimal Control Flow:** `if` / `else`, `switch` / `case` / `default`, and `while` loops (with `break` and `continue`)
+- **File Includes:** `#include "file.c"` inlines local source files (`#include <...>` system headers are ignored gracefully)
 
 ## Building & Running
 
-Compile `c-.c` with any standard C compiler:
+Compile `c_aeolian.c` with any standard C compiler:
 
 ```bash
-gcc -O2 c-.c -o c-
+gcc -O2 c_aeolian.c -o caeolian
 ```
 
-Run a **C-** source file:
-Linux/Macos
+Run a **C Aeolian** source file:
+Linux/macOS
 ```bash
-./c- program.c
+./caeolian program.c
 ```
-Run a **C-** source file: 
+Run a **C Aeolian** source file:
 Windows
 ```bash
-c-.exe program.c
+caeolian.exe program.c
 ```
-or it can be added to path and ran like 
+or it can be added to PATH and run like
 ```bash
-c- program.c
+caeolian program.c
 ```
 
 ## Quick Example
@@ -87,7 +87,7 @@ int main() {
 
 ## Limitations by Design
 
-* **No pointers:** `*` (dereference), `&` (address-of), `malloc`, `free`, and `sizeof` are removed.
-* **No `for` loops:** Use `while` loops (with `break` and `continue`).
-* **Constant global initializers:** Global variables may only be initialized with literal constants (`int x = 10;`), and global arrays cannot use `{ ... }` initializer lists.
-* **Bounds checking:** Indexing outside `[0, size)` halts execution with a runtime error.
+- **No pointers:** `*` (dereference), `&` (address-of), `malloc`, `free`, and `sizeof` are removed.
+- **No `for` loops:** Use `while` loops (with `break` and `continue`).
+- **Constant global initializers:** Global variables may only be initialized with literal constants (`int x = 10;`), and global arrays cannot use `{ ... }` initializer lists.
+- **Bounds checking:** Indexing outside `[0, size)` halts execution with a runtime error.

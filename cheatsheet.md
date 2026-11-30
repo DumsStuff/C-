@@ -1,4 +1,4 @@
-# C- Grammar Ruleset & Cheatsheet
+# C Aeolian Grammar Ruleset & Cheatsheet
 
 ## 1. Formal Grammar (EBNF)
 
