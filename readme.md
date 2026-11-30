@@ -14,21 +14,25 @@
 
 ## Building & Running
 
-Compile `C-.c` with any standard C compiler:
+Compile `c-.c` with any standard C compiler:
 
 ```bash
-gcc -O2 C-.c -o C-
+gcc -O2 c-.c -o c-
 ```
 
 Run a **C-** source file:
 Linux/Macos
 ```bash
-./C- program.c
+./c- program.c
 ```
 Run a **C-** source file: 
 Windows
 ```bash
-C-.exe program.c
+c-.exe program.c
+```
+or it can be added to path and ran like 
+```bash
+c- program.c
 ```
 
 ## Quick Example
