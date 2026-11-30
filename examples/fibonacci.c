@@ -1,4 +1,4 @@
-// Fibonacci sequence generator in C-
+// Fibonacci sequence generator in C Aeolian
 
 int main() {
     int n;
