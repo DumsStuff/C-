@@ -1,4 +1,4 @@
-// Simple Addition calculator in C-
+// Simple Addition calculator in C Aeolian
 
 int main() {
 	int a;
